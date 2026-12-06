@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tip Calculator</title>
+  <style>
+    body { font: 1rem/1.5 system-ui, sans-serif; max-width: 32rem; margin: 3rem auto; padding: 0 1rem; color: #17202a; }
+    form { display: grid; gap: 1rem; }
+    label { display: grid; gap: .3rem; font-weight: 600; }
+    input, button { font: inherit; padding: .65rem; }
+    button { cursor: pointer; }
+    #error { color: #b42318; }
+    #results { padding: 1rem; background: #f2f4f7; border-radius: .5rem; }
+    #results p { margin: .25rem 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Tip Calculator</h1>
+    <form id="calculator" novalidate>
+      <label for="bill">Bill amount ($)
+        <input id="bill" name="bill" type="number" min="0" step="any" inputmode="decimal">
+      </label>
+      <label for="tip">Tip percentage (%)
+        <input id="tip" name="tip" type="number" min="0" step="any" inputmode="decimal">
+      </label>
+      <label for="people">Number of people
+        <input id="people" name="people" type="number" min="1" step="1" inputmode="numeric">
+      </label>
+      <button type="submit">Calculate</button>
+    </form>
+
+    <p id="error" role="alert" aria-live="assertive"></p>
+    <section id="results" aria-live="polite" aria-label="Calculation results" hidden>
+      <p>Tip amount: <strong id="tipAmount"></strong></p>
+      <p>Total bill: <strong id="total"></strong></p>
+      <p>Amount per person: <strong id="perPerson"></strong></p>
+    </section>
+  </main>
+
+  <script>
+    const form = document.querySelector("#calculator");
+    const error = document.querySelector("#error");
+    const results = document.querySelector("#results");
+    const money = value => `$${value.toFixed(2)}`;
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      error.textContent = "";
+      results.hidden = true;
+
+      const billText = form.bill.value.trim();
+      const tipText = form.tip.value.trim();
+      const peopleText = form.people.value.trim();
+      const bill = Number(billText);
+      const tip = Number(tipText);
+      const people = Number(peopleText);
+
+      if (!billText || !tipText || !peopleText) {
+        error.textContent = "Enter a bill amount, tip percentage, and number of people.";
+        return;
+      }
+      if (!Number.isFinite(bill) || bill < 0 ||
+          !Number.isFinite(tip) || tip < 0 ||
+          !Number.isInteger(people) || people < 1) {
+        error.textContent = "Enter valid values: bill and tip must be 0 or more, and people must be a whole number above 0.";
+        return;
+      }
+
+      const tipAmount = bill * tip / 100;
+      const total = bill + tipAmount;
+      document.querySelector("#tipAmount").textContent = money(tipAmount);
+      document.querySelector("#total").textContent = money(total);
+      document.querySelector("#perPerson").textContent = money(total / people);
+      results.hidden = false;
+    });
+  </script>
+</body>
+</html>
